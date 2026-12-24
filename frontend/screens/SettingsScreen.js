@@ -1,5 +1,6 @@
 // screens/SettingsScreen.js
 
+import { useGameWindow } from "../components/GameViewport";
 import React from "react";
 import {
   View,
@@ -18,8 +19,8 @@ import GameBottomNavigation from "../components/GameBottomNavigation";
 import { useAuth } from "../context/AuthContext";
 import { useGame } from "../context/GameContext";
 
-const { width } = Dimensions.get("window");
-const isTiny = width < 350;
+
+
 
 const COLORS = {
   bg: "#02091F",
@@ -27,13 +28,16 @@ const COLORS = {
   muted: "rgba(255,255,255,0.70)",
   cyan: "#00D9FF",
   red: "#FF5A6A",
-  card: "rgba(1, 10, 30, 0.86)",
-  border: "rgba(0,217,255,0.38)",
+  card: "rgba(8, 25, 48, 0.96)",
+  border: "rgba(100,183,245,0.32)",
 };
 
 const STATUSBAR_HEIGHT = Platform.OS === "android" ? StatusBar.currentHeight || 24 : 0;
 
 export default function SettingsScreen({ navigation }) {
+  const { width } = useGameWindow();
+  const isTiny = width < 350;
+  const styles = createStyles(isTiny);
   const { user, logout } = useAuth();
   const { soundEnabled, toggleSound, resetGame, syncing } = useGame();
 
@@ -92,7 +96,7 @@ export default function SettingsScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (isTiny) => StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg },
   background: { flex: 1, width: "100%", height: "100%" },
   safe: { flex: 1 },

@@ -1,5 +1,6 @@
 // screens/ForgotPasswordScreen.js
 
+import { useGameWindow } from "../components/GameViewport";
 import React, { useState } from "react";
 import {
   View,
@@ -18,8 +19,8 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../context/AuthContext";
 
-const { width, height } = Dimensions.get("window");
-const isSmallDevice = height < 740;
+
+
 
 const COLORS = {
   bg: "#061B3A",
@@ -34,6 +35,8 @@ const COLORS = {
 };
 
 export default function ForgotPasswordScreen({ navigation }) {
+  const { width, height } = useGameWindow();
+  const styles = createStyles(width, height);
   const { forgotPassword, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -70,7 +73,7 @@ export default function ForgotPasswordScreen({ navigation }) {
       >
         <View style={styles.overlay} />
 
-        <KeyboardAvoidingView style={styles.keyboardView} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <KeyboardAvoidingView style={styles.keyboardView} behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}>
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
             <View style={styles.mainCard}>
               <View style={styles.logoArea}>
@@ -121,32 +124,33 @@ export default function ForgotPasswordScreen({ navigation }) {
   );
 }
 
-const CARD_WIDTH = width * 0.94;
-const LOGO_WIDTH = width * 0.58;
-
-const styles = StyleSheet.create({
+const createStyles = (width, height) => {
+  const isSmallDevice = height < 740;
+  const LOGO_WIDTH = Math.min(width * 0.48, 180);
+  return StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg },
   background: { flex: 1, width: "100%", height: "100%" },
   backgroundImage: { width: "100%", height: "100%" },
-  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0, 8, 28, 0.08)" },
+  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0, 8, 28, 0.54)" },
   keyboardView: { flex: 1 },
-  scrollContent: { flexGrow: 1, paddingHorizontal: width * 0.03, paddingTop: Platform.OS === "android" ? StatusBar.currentHeight || 12 : 16, paddingBottom: 22, alignItems: "center", justifyContent: "center" },
-  mainCard: { width: CARD_WIDTH },
-  logoArea: { alignItems: "center", justifyContent: "center", height: isSmallDevice ? 120 : 150 },
+  scrollContent: { flexGrow: 1, paddingHorizontal: width < 360 ? 10 : 16, paddingTop: Platform.OS === "android" ? StatusBar.currentHeight || 12 : 16, paddingBottom: 22, alignItems: "center", justifyContent: "center" },
+  mainCard: { width: "100%", maxWidth: 420, backgroundColor: "rgba(5,19,42,0.94)", borderRadius: 26, borderWidth: 1, borderColor: "rgba(100,183,245,0.30)", padding: width < 360 ? 16 : 22 },
+  logoArea: { alignItems: "center", justifyContent: "center", height: 90 },
   logo: { width: LOGO_WIDTH, height: LOGO_WIDTH * 0.62 },
   headerBox: { marginBottom: isSmallDevice ? 22 : 26 },
   title: { color: COLORS.white, fontSize: width < 380 ? 30 : 36, lineHeight: width < 380 ? 36 : 44, fontWeight: "900" },
-  subtitle: { marginTop: 8, color: COLORS.muted, fontSize: width < 380 ? 17 : 20, lineHeight: width < 380 ? 24 : 28, fontWeight: "600" },
+  subtitle: { marginTop: 8, color: COLORS.muted, fontSize: 15, lineHeight: 22, fontWeight: "600" },
   formBox: { width: "100%" },
-  label: { color: COLORS.cyan, fontSize: width < 380 ? 17 : 19, fontWeight: "900", marginLeft: 4, marginBottom: 10 },
-  inputBox: { height: isSmallDevice ? 58 : 66, borderRadius: 22, borderWidth: 1.3, borderColor: COLORS.inputBorder, backgroundColor: COLORS.inputBg, flexDirection: "row", alignItems: "center", paddingHorizontal: width < 380 ? 14 : 18 },
+  label: { color: COLORS.cyan, fontSize: 14, fontWeight: "900", marginLeft: 4, marginBottom: 10 },
+  inputBox: { minHeight: 54, borderRadius: 16, borderWidth: 1.3, borderColor: COLORS.inputBorder, backgroundColor: COLORS.inputBg, flexDirection: "row", alignItems: "center", paddingHorizontal: width < 380 ? 14 : 18 },
   inputIcon: { marginRight: width < 380 ? 10 : 14 },
-  input: { flex: 1, color: COLORS.white, fontSize: width < 380 ? 15 : 18, fontWeight: "700", paddingVertical: 0 },
+  input: { flex: 1, color: COLORS.white, fontSize: width < 380 ? 15 : 18, fontWeight: "700", paddingVertical: 0, minWidth: 0 },
   errorText: { color: COLORS.red, fontSize: width < 380 ? 13 : 15, fontWeight: "800", marginTop: 10, marginLeft: 4 },
   successText: { color: COLORS.green, fontSize: width < 380 ? 13 : 15, fontWeight: "800", marginTop: 10, marginLeft: 4 },
-  loginButton: { marginTop: 28, height: isSmallDevice ? 58 : 66, borderRadius: 22, backgroundColor: COLORS.blue, alignItems: "center", justifyContent: "center", shadowColor: "#18B9FF", shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.75, shadowRadius: 16, elevation: 14, borderWidth: 1.1, borderColor: "rgba(255,255,255,0.18)" },
-  loginButtonText: { color: COLORS.white, fontSize: width < 380 ? 21 : 25, fontWeight: "900" },
+  loginButton: { marginTop: 28, minHeight: 54, borderRadius: 16, backgroundColor: "#087EBB", alignItems: "center", justifyContent: "center", shadowColor: "#18B9FF", shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.25, shadowRadius: 16, elevation: 14, borderWidth: 1.1, borderColor: "rgba(255,255,255,0.18)" },
+  loginButtonText: { color: COLORS.white, fontSize: 18, fontWeight: "900" },
   disabledButton: { opacity: 0.65 },
   backButton: { alignSelf: "center", marginTop: 24 },
   backText: { color: COLORS.cyan, fontSize: width < 380 ? 15 : 18, fontWeight: "900" },
 });
+};

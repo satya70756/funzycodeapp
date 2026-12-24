@@ -898,6 +898,7 @@
 
 
 
+import { useGameWindow } from "../components/GameViewport";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -915,7 +916,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { useGame } from "../context/GameContext";
 
-const { width, height } = Dimensions.get("window");
+
 
 const BG_IMAGE = require("../assets/images/routebackground.png");
 const HOUSE_IMAGE = require("../assets/images/houses.png");
@@ -942,36 +943,6 @@ const COLORS = {
   red: "#D83A2A",
 };
 
-const LEVEL_BOX_WIDTH = 118;
-
-const HOUSE_SIZE = width < 380 ? 70 : 80;
-const ACTIVE_HOUSE_SIZE = width < 380 ? 84 : 94;
-
-const LEVEL_SPACING = width < 380 ? 128 : 140;
-
-const TOP_EXTRA_SPACE = height * 0.48;
-const BOTTOM_EXTRA_SPACE = height * 0.65;
-
-const MAP_HEIGHT =
-  MAP_TOTAL_LEVELS * LEVEL_SPACING + TOP_EXTRA_SPACE + BOTTOM_EXTRA_SPACE;
-
-/**
- * IMPORTANT FIX:
- * The white/thin line was coming because repeated background tiles were touching
- * exactly edge-to-edge. On mobile, sub-pixel rounding can show a line.
- *
- * So we:
- * 1. use Math.ceil for tile height
- * 2. overlap each tile by TILE_OVERLAP pixels
- * 3. make the image slightly wider than the screen
- */
-
-const TILE_HEIGHT = Math.ceil(width * 1.78) + 40;
-const TILE_OVERLAP = 36;
-const TILE_STEP = TILE_HEIGHT - TILE_OVERLAP;
-const TILE_SIDE_OVERFLOW = 40;
-const TILE_COUNT = Math.ceil(MAP_HEIGHT / TILE_STEP) + 6;
-
 const ROAD_X_PATTERN = [
   0.48,
   0.61,
@@ -995,22 +966,28 @@ const clamp = (value, min, max) => {
   return Math.max(min, Math.min(max, value));
 };
 
-const getRoadLeft = (level) => {
-  const patternIndex = (level - 1) % ROAD_X_PATTERN.length;
-  const x = ROAD_X_PATTERN[patternIndex] * width;
-
-  return clamp(x, 62, width - 62);
-};
-
-const levelPositions = Array.from({ length: MAP_TOTAL_LEVELS }, (_, index) => {
-  const level = index + 1;
-
-  return {
-    level,
-    left: getRoadLeft(level),
+const getMapLayout = (width, height) => {
+  const LEVEL_BOX_WIDTH = Math.min(118, width - 24);
+  const HOUSE_SIZE = width < 380 ? 70 : 80;
+  const ACTIVE_HOUSE_SIZE = width < 380 ? 84 : 94;
+  const LEVEL_SPACING = width < 380 ? 128 : 140;
+  const TOP_EXTRA_SPACE = Math.max(170, height * 0.48);
+  const BOTTOM_EXTRA_SPACE = Math.max(180, height * 0.65);
+  const MAP_HEIGHT = MAP_TOTAL_LEVELS * LEVEL_SPACING + TOP_EXTRA_SPACE + BOTTOM_EXTRA_SPACE;
+  const TILE_HEIGHT = Math.ceil(width * 1.78) + 40;
+  const TILE_OVERLAP = 36;
+  const TILE_STEP = TILE_HEIGHT - TILE_OVERLAP;
+  const TILE_SIDE_OVERFLOW = 40;
+  const TILE_COUNT = Math.ceil(MAP_HEIGHT / TILE_STEP) + 6;
+  const levelPositions = Array.from({ length: MAP_TOTAL_LEVELS }, (_, index) => ({
+    level: index + 1,
+    left: clamp(ROAD_X_PATTERN[index % ROAD_X_PATTERN.length] * width,
+      LEVEL_BOX_WIDTH / 2 + 8, width - LEVEL_BOX_WIDTH / 2 - 8),
     top: MAP_HEIGHT - BOTTOM_EXTRA_SPACE - index * LEVEL_SPACING,
-  };
-});
+  }));
+  return { LEVEL_BOX_WIDTH, HOUSE_SIZE, ACTIVE_HOUSE_SIZE, LEVEL_SPACING,
+    MAP_HEIGHT, TILE_HEIGHT, TILE_OVERLAP, TILE_STEP, TILE_SIDE_OVERFLOW, TILE_COUNT, levelPositions };
+};
 
 const safeNumber = (value, fallback = 1) => {
   const parsed = Number(value);
@@ -1018,6 +995,11 @@ const safeNumber = (value, fallback = 1) => {
 };
 
 export default function RouteMapScreen({ navigation, route }) {
+  const { width, height } = useGameWindow();
+  const layout = useMemo(() => getMapLayout(width, height), [width, height]);
+  const { LEVEL_BOX_WIDTH, HOUSE_SIZE, ACTIVE_HOUSE_SIZE, MAP_HEIGHT,
+    TILE_HEIGHT, TILE_OVERLAP, TILE_STEP, TILE_COUNT, levelPositions } = layout;
+  const styles = useMemo(() => createStyles(width, layout), [width, layout]);
   const scrollRef = useRef(null);
 
   const {
@@ -1066,14 +1048,15 @@ export default function RouteMapScreen({ navigation, route }) {
     if (currentItem) {
       const scrollY = Math.max(currentItem.top - height * 0.58, 0);
 
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         scrollRef.current?.scrollTo({
           y: scrollY,
           animated: false,
         });
       }, 250);
+      return () => clearTimeout(timer);
     }
-  }, [scrollTargetLevel]);
+  }, [scrollTargetLevel, levelPositions, height]);
 
   const getStars = (level) => {
     if (!isLevelCompleted(level)) {
@@ -1185,6 +1168,8 @@ export default function RouteMapScreen({ navigation, route }) {
             return (
               <TouchableOpacity
                 key={level}
+                accessibilityRole="button"
+                accessibilityLabel={`Level ${level}, ${levelInfo.title}, ${status}`}
                 activeOpacity={locked ? 1 : 0.88}
                 onPress={() => handleLevelPress(level)}
                 style={[
@@ -1332,7 +1317,7 @@ export default function RouteMapScreen({ navigation, route }) {
             style={styles.realBackButton}
             onPress={handleBack}
           >
-            <Ionicons name="arrow-back" size={32} color={COLORS.white} />
+            <Ionicons name="arrow-back" size={25} color={COLORS.white} />
           </TouchableOpacity>
 
           <View style={styles.coinBox}>
@@ -1340,14 +1325,14 @@ export default function RouteMapScreen({ navigation, route }) {
               <Image source={COIN_IMAGE} style={styles.coinImage} />
             </View>
 
-            <Text style={styles.coinText}>{coins}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={styles.coinText}>{coins}</Text>
 
             <TouchableOpacity
               activeOpacity={0.85}
               style={styles.coinPlusButton}
               onPress={handleCoinPlus}
             >
-              <Ionicons name="add" size={28} color={COLORS.white} />
+              <Ionicons name="add" size={22} color={COLORS.white} />
             </TouchableOpacity>
           </View>
 
@@ -1393,7 +1378,7 @@ export default function RouteMapScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (width, { MAP_HEIGHT, TILE_SIDE_OVERFLOW, LEVEL_BOX_WIDTH }) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.dark,
@@ -1434,16 +1419,17 @@ const styles = StyleSheet.create({
 
   headerTopRow: {
     width: "100%",
-    height: 62,
+    height: 54,
+    gap: 8,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
 
   realBackButton: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: COLORS.orange,
     borderWidth: 4,
     borderColor: "#FFD36B",
@@ -1457,9 +1443,9 @@ const styles = StyleSheet.create({
   },
 
   realShareButton: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: COLORS.blue,
     borderWidth: 4,
     borderColor: "#75C8FF",
@@ -1473,8 +1459,9 @@ const styles = StyleSheet.create({
   },
 
   coinBox: {
-    height: 58,
-    minWidth: width < 380 ? 150 : 170,
+    height: 46,
+    flex: 1,
+    minWidth: 0,
     maxWidth: 190,
     paddingHorizontal: 6,
     borderRadius: 30,
@@ -1492,9 +1479,9 @@ const styles = StyleSheet.create({
   },
 
   coinIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: COLORS.gold,
     borderWidth: 3,
     borderColor: "#FFF0A8",
@@ -1504,15 +1491,15 @@ const styles = StyleSheet.create({
   },
 
   coinImage: {
-    width: 36,
-    height: 36,
+    width: 28,
+    height: 28,
     resizeMode: "contain",
   },
 
   coinText: {
     flex: 1,
     textAlign: "center",
-    fontSize: width < 380 ? 20 : 23,
+    fontSize: width < 380 ? 15 : 18,
     fontWeight: "900",
     color: COLORS.white,
     textShadowColor: "rgba(0,0,0,0.55)",
@@ -1521,9 +1508,9 @@ const styles = StyleSheet.create({
   },
 
   coinPlusButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: COLORS.green,
     borderWidth: 3,
     borderColor: "#8CF26B",
@@ -1739,7 +1726,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.gold,
     alignItems: "center",
-    maxWidth: 116,
+    maxWidth: LEVEL_BOX_WIDTH,
   },
 
   completedLevelNameBox: {

@@ -1,5 +1,6 @@
 
 
+import { useGameWindow } from "../components/GameViewport";
 import React from "react";
 import {
   View,
@@ -18,11 +19,11 @@ import GameBottomNavigation from "../components/GameBottomNavigation";
 import { useAuth } from "../context/AuthContext";
 import { useGame } from "../context/GameContext";
 
-const { width, height } = Dimensions.get("window");
 
-const isTiny = width < 350;
-const isSmall = width < 380;
-const isShort = height < 740;
+
+
+
+
 
 const COLORS = {
   bg: "#02091F",
@@ -39,6 +40,8 @@ const STATUSBAR_HEIGHT =
   Platform.OS === "android" ? StatusBar.currentHeight || 24 : 0;
 
 export default function GameSelectionScreen({ navigation }) {
+  const { width, height } = useGameWindow();
+  const styles = createStyles(width, height);
   const { user } = useAuth();
   const { coins, stars } = useGame();
 
@@ -91,8 +94,8 @@ export default function GameSelectionScreen({ navigation }) {
                   <Text style={styles.avatarText}>{firstLetter}</Text>
                 </View>
 
-                <View>
-                  <Text style={styles.userName}>Hi, {displayName}!</Text>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text numberOfLines={1} style={styles.userName}>Hi, {displayName}!</Text>
 
                   <View style={styles.energyRow}>
                     <Text style={styles.energyIcon}>⚡</Text>
@@ -144,13 +147,7 @@ export default function GameSelectionScreen({ navigation }) {
                   Play fun challenges, earn stars and unlock rewards!
                 </Text>
 
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={goToFunGames}
-                  style={styles.orangeButton}
-                >
-                  <Text style={styles.buttonText}>Play Now</Text>
-                </TouchableOpacity>
+                <View style={styles.orangeButton}><Text style={styles.buttonText}>Play Now</Text></View>
               </View>
             </TouchableOpacity>
 
@@ -171,13 +168,7 @@ export default function GameSelectionScreen({ navigation }) {
                   Solve coding puzzles, learn logic and build your skills!
                 </Text>
 
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={goToCodingGames}
-                  style={styles.blueButton}
-                >
-                  <Text style={styles.buttonText}>Explore</Text>
-                </TouchableOpacity>
+                <View style={styles.blueButton}><Text style={styles.buttonText}>Explore</Text></View>
               </View>
             </TouchableOpacity>
           </ScrollView>
@@ -189,7 +180,11 @@ export default function GameSelectionScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (width, height) => {
+  const isTiny = width < 350;
+  const isSmall = width < 380;
+  const isShort = height < 740;
+  return StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: COLORS.bg,
@@ -208,17 +203,18 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 16,
     paddingTop: Platform.OS === "android" ? STATUSBAR_HEIGHT + 8 : 8,
-    paddingBottom: 105,
+    paddingBottom: 112,
   },
 
   header: {
-    height: 46,
+    minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
 
   profileRow: {
+    flex: 1, minWidth: 0, marginRight: 8,
     flexDirection: "row",
     alignItems: "center",
   },
@@ -329,30 +325,30 @@ const styles = StyleSheet.create({
 
   card: {
     width: "100%",
-    minHeight: isShort ? 132 : 148,
+    minHeight: isShort ? 150 : 170,
     borderRadius: 22,
     marginBottom: 16,
     overflow: "hidden",
-    backgroundColor: "rgba(2,10,38,0.84)",
+    backgroundColor: "rgba(7,23,48,0.97)",
     justifyContent: "center",
     paddingHorizontal: isTiny ? 16 : 20,
     paddingVertical: isTiny ? 12 : 14,
   },
 
   funCard: {
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: COLORS.pink,
     shadowColor: COLORS.pink,
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.18,
     shadowRadius: 12,
     elevation: 10,
   },
 
   codeCard: {
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: COLORS.cyan,
     shadowColor: COLORS.cyan,
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.18,
     shadowRadius: 12,
     elevation: 10,
   },
@@ -391,10 +387,10 @@ const styles = StyleSheet.create({
   cardDesc: {
     marginTop: 7,
     color: "rgba(255,255,255,0.82)",
-    fontSize: isTiny ? 10.8 : isSmall ? 11.8 : 12.8,
-    lineHeight: isTiny ? 15 : isSmall ? 16 : 17,
+    fontSize: 14,
+    lineHeight: 20,
     fontWeight: "700",
-    maxWidth: "78%",
+    maxWidth: "100%",
   },
 
   orangeButton: {
@@ -431,3 +427,4 @@ const styles = StyleSheet.create({
     fontWeight: "900",
   },
 });
+};

@@ -1,5 +1,6 @@
 
 
+import { getGameWindow } from "../components/GameViewport";
 import React, { useMemo, useState } from "react";
 import {
   View,
@@ -18,7 +19,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { useGame } from "../context/GameContext";
 
-const { width } = Dimensions.get("window");
+const { width } = getGameWindow();
 
 const COIN = require("../assets/images/coin.png");
 const GIFT = require("../assets/images/gift-red.png");

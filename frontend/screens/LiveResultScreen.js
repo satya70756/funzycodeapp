@@ -2,6 +2,7 @@
 
 // screens/LiveResultScreen.js
 
+import { getGameWindow } from "../components/GameViewport";
 import React, { useMemo } from "react";
 import {
   View,
@@ -20,7 +21,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { useGame } from "../context/GameContext";
 
-const { width, height } = Dimensions.get("window");
+const { width, height } = getGameWindow();
 
 const COIN_IMAGE = require("../assets/images/coin.png");
 const LEVEL_BG = require("../assets/images/level1.png");

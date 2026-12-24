@@ -2,6 +2,7 @@
 
 
 
+import { getGameWindow } from "../components/GameViewport";
 import React, { useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -16,7 +17,7 @@ import {
   Platform,
 } from "react-native";
 
-const { width } = Dimensions.get("window");
+const { width } = getGameWindow();
 
 export default function SplashScreen({ navigation }) {
   const { initializing, isAuthenticated } = useAuth();

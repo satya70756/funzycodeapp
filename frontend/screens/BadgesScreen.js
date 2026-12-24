@@ -1,5 +1,6 @@
 // screens/BadgesScreen.js
 
+import { useGameWindow } from "../components/GameViewport";
 import React from "react";
 import {
   View,
@@ -16,8 +17,8 @@ import { Ionicons } from "@expo/vector-icons";
 import GameBottomNavigation from "../components/GameBottomNavigation";
 import { useGame } from "../context/GameContext";
 
-const { width } = Dimensions.get("window");
-const isTiny = width < 350;
+
+
 
 const COLORS = {
   bg: "#02091F",
@@ -25,13 +26,16 @@ const COLORS = {
   muted: "rgba(255,255,255,0.70)",
   cyan: "#00D9FF",
   yellow: "#FFC928",
-  card: "rgba(1, 10, 30, 0.86)",
-  border: "rgba(0,217,255,0.38)",
+  card: "rgba(8, 25, 48, 0.96)",
+  border: "rgba(100,183,245,0.32)",
 };
 
 const STATUSBAR_HEIGHT = Platform.OS === "android" ? StatusBar.currentHeight || 24 : 0;
 
 export default function BadgesScreen({ navigation }) {
+  const { width } = useGameWindow();
+  const isTiny = width < 350;
+  const styles = createStyles(isTiny);
   const { completedCount, coins, stars } = useGame();
 
   const badges = [
@@ -74,7 +78,7 @@ export default function BadgesScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (isTiny) => StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg },
   background: { flex: 1, width: "100%", height: "100%" },
   safe: { flex: 1 },
@@ -82,7 +86,7 @@ const styles = StyleSheet.create({
   title: { color: COLORS.white, fontSize: isTiny ? 26 : 30, fontWeight: "900" },
   subtitle: { color: COLORS.muted, fontSize: isTiny ? 13 : 15, fontWeight: "700", marginTop: 6, marginBottom: 18 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  badgeCard: { width: "48%", minHeight: 148, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 22, padding: 14, alignItems: "center", justifyContent: "center" },
+  badgeCard: { flexBasis: "46%", flexGrow: 1, minWidth: 0, minHeight: 148, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 22, padding: 14, alignItems: "center", justifyContent: "center" },
   lockedCard: { opacity: 0.68 },
   iconCircle: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: COLORS.border, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,217,255,0.10)" },
   badgeTitle: { color: COLORS.white, fontSize: isTiny ? 14 : 16, fontWeight: "900", marginTop: 10, textAlign: "center" },

@@ -149,13 +149,13 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-const { width } = Dimensions.get("window");
+
 
 const COLORS = {
   cyan: "#00D9FF",
   white: "#FFFFFF",
   muted: "rgba(255,255,255,0.62)",
-  bg: "rgba(1, 10, 30, 0.94)",
+  bg: "rgba(6, 18, 37, 0.99)",
   border: "rgba(0,217,255,0.38)",
 };
 
@@ -213,6 +213,9 @@ export default function GameBottomNavigation({
           <TouchableOpacity
             key={tab.key}
             activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={tab.label}
+            accessibilityState={{ selected: active }}
             onPress={() => goToScreen(tab.route)}
             style={[styles.tab, active && styles.activeTab]}
           >
@@ -239,10 +242,10 @@ export default function GameBottomNavigation({
 const styles = StyleSheet.create({
   wrapper: {
     position: "absolute",
-    left: 14,
-    right: 14,
+    left: 8,
+    right: 8,
     bottom: Platform.OS === "ios" ? 16 : 10,
-    height: 58,
+    height: 64,
     borderRadius: 22,
     backgroundColor: COLORS.bg,
     borderWidth: 1,
@@ -252,7 +255,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 5,
     shadowColor: COLORS.cyan,
-    shadowOpacity: 0.22,
+    shadowOpacity: 0.12,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 0 },
     elevation: 12,
@@ -261,7 +264,8 @@ const styles = StyleSheet.create({
 
   tab: {
     flex: 1,
-    height: 48,
+    minWidth: 0,
+    height: 52,
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
@@ -276,7 +280,7 @@ const styles = StyleSheet.create({
 
   label: {
     marginTop: 2,
-    fontSize: width < 360 ? 7.5 : 8.5,
+    fontSize: 10,
     fontWeight: "800",
     color: COLORS.muted,
     textAlign: "center",

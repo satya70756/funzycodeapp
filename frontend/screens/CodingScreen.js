@@ -1,6 +1,7 @@
 
 // screens/CodingScreen.js
 
+import { getGameWindow } from "../components/GameViewport";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -24,7 +25,7 @@ import * as Speech from "expo-speech";
 
 import { useGame } from "../context/GameContext";
 
-const { width, height } = Dimensions.get("window");
+const { width, height } = getGameWindow();
 
 const COIN_IMAGE = require("../assets/images/coin.png");
 const TIMER_IMAGE = require("../assets/images/timer.png");
