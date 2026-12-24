@@ -1387,6 +1387,7 @@
 
 // screens/QuizGameScreen.js
 
+import { getGameWindow, useGameWindow } from "../components/GameViewport";
 import React, { useEffect, useRef, useState } from "react";
 import {
   View,
@@ -1615,9 +1616,9 @@ const POWERUPS = [
 ];
 
 export default function QuizGameScreen({ navigation }) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useGameWindow();
 
-  const fallbackHeight = Dimensions.get("window").height || 760;
+  const fallbackHeight = getGameWindow().height || 760;
   const screenHeight = Math.max(height || 0, fallbackHeight);
   const screenMinHeight = Platform.OS === "web" ? "100vh" : screenHeight;
 

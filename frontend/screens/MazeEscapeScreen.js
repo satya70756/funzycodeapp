@@ -1,6 +1,7 @@
 
 
 
+import { getGameWindow } from "../components/GameViewport";
 import React, {
   useCallback,
   useEffect,
@@ -23,7 +24,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-const { width, height } = Dimensions.get("window");
+const { width, height } = getGameWindow();
 
 const MAZE_BG = require("../assets/images/mazebackground.png");
 

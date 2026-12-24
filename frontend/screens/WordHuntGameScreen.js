@@ -1,6 +1,7 @@
 
 // screens/WordHuntGameScreen.js
 
+import { useGameWindow } from "../components/GameViewport";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -297,7 +298,7 @@ const createPuzzle = (words, requestedSize) => {
 };
 
 export default function WordHuntGameScreen({ navigation }) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useGameWindow();
 
   const isTinyScreen = width < 350;
   const isSmallScreen = width < 380;

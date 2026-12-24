@@ -1,6 +1,7 @@
 
 
 
+import { getGameWindow } from "../components/GameViewport";
 import React, { useRef, useState } from "react";
 import {
   View,
@@ -16,7 +17,7 @@ import {
   Platform,
 } from "react-native";
 
-const { width, height } = Dimensions.get("window");
+const { width, height } = getGameWindow();
 
 const COLORS = {
   background: "#061B3A",

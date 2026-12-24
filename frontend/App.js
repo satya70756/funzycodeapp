@@ -1,4 +1,5 @@
 import React from "react";
+import GameViewport from "./components/GameViewport";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
@@ -38,6 +39,7 @@ export default function App() {
   return (
     <AuthProvider>
       <GameProvider>
+        <GameViewport>
         <NavigationContainer ref={navigationRef}>
           <Stack.Navigator
             initialRouteName="Splash"
@@ -91,6 +93,7 @@ export default function App() {
             />
           </Stack.Navigator>
         </NavigationContainer>
+        </GameViewport>
       </GameProvider>
     </AuthProvider>
   );

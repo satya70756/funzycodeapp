@@ -357,6 +357,7 @@
 
 
 
+import { getGameWindow } from "../components/GameViewport";
 import React, { useMemo, useState } from "react";
 import {
   View,
@@ -373,7 +374,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { useGame } from "../context/GameContext";
 
-const { width, height } = Dimensions.get("window");
+const { width, height } = getGameWindow();
 
 const TIMER_IMAGE = require("../assets/images/timer.png");
 const LEVEL_BG = require("../assets/images/level1.png");

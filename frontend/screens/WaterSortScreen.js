@@ -799,6 +799,7 @@
 
 // screens/WaterSortScreen.js
 
+import { getGameWindow } from "../components/GameViewport";
 import React, { useMemo, useRef, useState } from "react";
 import {
   View,
@@ -815,7 +816,7 @@ import {
   Modal,
 } from "react-native";
 
-const { width, height } = Dimensions.get("window");
+const { width, height } = getGameWindow();
 
 const BACKGROUND_IMAGE = require("../assets/images/water-sort/watersortbackground.png");
 const COIN_IMAGE = require("../assets/images/water-sort/watercoin.png");

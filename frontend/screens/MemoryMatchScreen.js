@@ -2,6 +2,7 @@
 
 // screens/MemoryMatchScreen.js
 
+import { useGameWindow } from "../components/GameViewport";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -147,7 +148,7 @@ const chunkCards = (cards, columns) => {
 };
 
 export default function MemoryMatchScreen({ navigation }) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useGameWindow();
 
   const [level, setLevel] = useState(1);
   const [unlockedLevel, setUnlockedLevel] = useState(1);

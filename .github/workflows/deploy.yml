@@ -1,50 +1,46 @@
-name: Deploy FunzyCode App
+name: FunzyCode CI Validation
 
 on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: funzycode-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  deploy:
+  frontend-build:
+    name: Validate Expo Frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
-      - name: Deploy to EC2
-        uses: appleboy/ssh-action@v1.2.0
+      - name: Checkout source code
+        uses: actions/checkout@v4
         with:
-          host: ${{ secrets.SERVER_IP }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            set -e
+          persist-credentials: false
 
-            echo "Going to project folder..."
-            cd /home/ubuntu/funzycodeapp
+      - name: Build frontend Docker image
+        run: |
+          docker build \
+            --file frontend/Dockerfile \
+            --tag funzycode-frontend:ci \
+            frontend
 
-            echo "Pulling latest code..."
-            git pull origin main
+      - name: Verify exported web application
+        run: |
+          docker run --rm \
+            --entrypoint sh \
+            funzycode-frontend:ci \
+            -c 'test -s /usr/share/nginx/html/index.html'
 
-            echo "Checking .env file..."
-            if [ ! -f .env ]; then
-              echo ".env file missing in /home/ubuntu/funzycodeapp"
-              exit 1
-            fi
-
-            echo "Stopping containers..."
-            docker compose down
-
-            echo "Building containers..."
-            docker compose build --no-cache
-
-            echo "Starting containers..."
-            docker compose up -d
-
-            echo "Checking running containers..."
-            docker ps
-
-            echo "Removing unused images..."
-            docker image prune -af
-
-            echo "Deployment completed successfully!"
+      - name: Build validation completed
+        run: echo "FunzyCode frontend build successful"

@@ -1,5 +1,6 @@
 
 
+import { useGameWindow } from "../components/GameViewport";
 import React, { useState } from "react";
 import {
   View,
@@ -18,9 +19,9 @@ import {
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
 import { useAuth } from "../context/AuthContext";
 
-const { width, height } = Dimensions.get("window");
 
-const isSmallDevice = height < 740;
+
+
 
 const COLORS = {
   bg: "#061B3A",
@@ -36,6 +37,8 @@ const COLORS = {
 };
 
 export default function LoginScreen({ navigation }) {
+  const { width, height } = useGameWindow();
+  const styles = createStyles(width, height);
   const { login, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -94,7 +97,7 @@ export default function LoginScreen({ navigation }) {
 
         <KeyboardAvoidingView
           style={styles.keyboardView}
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}
         >
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -248,10 +251,10 @@ export default function LoginScreen({ navigation }) {
   );
 }
 
-const CARD_WIDTH = width * 0.94;
-const LOGO_WIDTH = width * 0.6;
-
-const styles = StyleSheet.create({
+const createStyles = (width, height) => {
+  const isSmallDevice = height < 740;
+  const LOGO_WIDTH = Math.min(width * 0.48, 180);
+  return StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: COLORS.bg,
@@ -270,7 +273,7 @@ const styles = StyleSheet.create({
 
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0, 8, 28, 0.08)",
+    backgroundColor: "rgba(0, 8, 28, 0.54)",
   },
 
   keyboardView: {
@@ -279,20 +282,21 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: width * 0.03,
+    paddingHorizontal: width < 360 ? 10 : 16,
     paddingTop: Platform.OS === "android" ? StatusBar.currentHeight || 12 : 16,
     paddingBottom: 22,
     alignItems: "center",
+    justifyContent: "center",
   },
 
   mainCard: {
-    width: CARD_WIDTH,
+    width: "100%", maxWidth: 420, backgroundColor: "rgba(5,19,42,0.94)", borderRadius: 26, borderWidth: 1, borderColor: "rgba(100,183,245,0.30)", padding: width < 360 ? 16 : 22,
   },
 
   logoArea: {
     alignItems: "center",
     justifyContent: "center",
-    height: isSmallDevice ? 130 : 165,
+    height: 90,
   },
 
   logo: {
@@ -301,7 +305,7 @@ const styles = StyleSheet.create({
   },
 
   heroSpace: {
-    height: isSmallDevice ? height * 0.13 : height * 0.16,
+    height: 8,
   },
 
   headerBox: {
@@ -309,7 +313,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    marginTop: 50,
+    marginTop: 0,
     color: COLORS.white,
     fontSize: width < 380 ? 30 : 36,
     lineHeight: width < 380 ? 36 : 44,
@@ -320,8 +324,8 @@ const styles = StyleSheet.create({
   subtitle: {
     marginTop: 8,
     color: COLORS.muted,
-    fontSize: width < 380 ? 17 : 20,
-    lineHeight: width < 380 ? 24 : 28,
+    fontSize: 15,
+    lineHeight: 22,
     fontWeight: "600",
   },
 
@@ -331,7 +335,7 @@ const styles = StyleSheet.create({
 
   label: {
     color: COLORS.cyan,
-    fontSize: width < 380 ? 17 : 19,
+    fontSize: 14,
     fontWeight: "900",
     marginLeft: 4,
     marginBottom: 10,
@@ -342,8 +346,8 @@ const styles = StyleSheet.create({
   },
 
   inputBox: {
-    height: isSmallDevice ? 58 : 66,
-    borderRadius: 22,
+    minHeight: 54,
+    borderRadius: 16,
     borderWidth: 1.3,
     borderColor: COLORS.inputBorder,
     backgroundColor: COLORS.inputBg,
@@ -361,7 +365,7 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: width < 380 ? 15 : 18,
     fontWeight: "700",
-    paddingVertical: 0,
+    paddingVertical: 0, minWidth: 0,
   },
 
   eyeButton: {
@@ -392,14 +396,14 @@ const styles = StyleSheet.create({
   },
 
   loginButton: {
-    height: isSmallDevice ? 58 : 66,
-    borderRadius: 22,
-    backgroundColor: COLORS.blue,
+    minHeight: 54,
+    borderRadius: 16,
+    backgroundColor: "#087EBB",
     alignItems: "center",
     justifyContent: "center",
     shadowColor: "#18B9FF",
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.75,
+    shadowOpacity: 0.25,
     shadowRadius: 16,
     elevation: 14,
     borderWidth: 1.1,
@@ -408,7 +412,7 @@ const styles = StyleSheet.create({
 
   loginButtonText: {
     color: COLORS.white,
-    fontSize: width < 380 ? 21 : 25,
+    fontSize: 18,
     fontWeight: "900",
   },
 
@@ -443,7 +447,7 @@ const styles = StyleSheet.create({
 
   socialButton: {
     flex: 1,
-    height: isSmallDevice ? 56 : 64,
+    minHeight: 52,
     borderRadius: 20,
     borderWidth: 1.25,
     borderColor: COLORS.inputBorder,
@@ -456,7 +460,7 @@ const styles = StyleSheet.create({
 
   socialText: {
     color: COLORS.white,
-    fontSize: width < 380 ? 16 : 19,
+    fontSize: 14,
     fontWeight: "800",
   },
 
@@ -480,3 +484,4 @@ const styles = StyleSheet.create({
     fontWeight: "900",
   },
 });
+};

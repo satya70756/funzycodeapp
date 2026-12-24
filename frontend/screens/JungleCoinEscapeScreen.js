@@ -1,6 +1,7 @@
 
 // screens/JungleCoinEscapeScreen.js
 
+import { getGameWindow } from "../components/GameViewport";
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
   View,
@@ -17,7 +18,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-const { width, height } = Dimensions.get("window");
+const { width, height } = getGameWindow();
 
 const isTiny = width < 350;
 const isSmall = width < 380;

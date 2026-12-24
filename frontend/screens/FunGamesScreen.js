@@ -2,6 +2,7 @@
 
 // screens/FunGamesScreen.js
 
+import { useGameWindow } from "../components/GameViewport";
 import React, { useState } from "react";
 import {
   View,
@@ -18,18 +19,6 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import GameBottomNavigation from "../components/GameBottomNavigation";
-
-const { width, height } = Dimensions.get("window");
-
-const isVeryTiny = width < 330;
-const isTiny = width < 350;
-const isSmall = width < 380;
-const isShort = height < 740;
-
-const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
-const SCALE = clamp(width / 390, 0.72, 1);
-const fs = (value) => Math.round(value * SCALE);
-const rs = (value) => Math.round(value * SCALE);
 
 const COLORS = {
   header: "#03182A",
@@ -107,6 +96,25 @@ const games = [
 ];
 
 export default function FunGamesScreen({ navigation }) {
+  const { width, height } = useGameWindow();
+
+
+const isVeryTiny = width < 330;
+const isTiny = width < 350;
+const isSmall = width < 380;
+const isShort = height < 740;
+
+const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+const SCALE = clamp(width / 390, 0.72, 1);
+const fs = (value) => Math.round(value * SCALE);
+const rs = (value) => Math.round(value * SCALE);
+
+const PAGE_PADDING = isVeryTiny ? rs(10) : rs(12);
+const CARD_GAP = isVeryTiny ? rs(8) : rs(10);
+const CARD_WIDTH = (width - PAGE_PADDING * 2 - CARD_GAP) / 2;
+
+
+  const styles = createStyles({isVeryTiny,isTiny,isSmall,isShort,fs,rs,PAGE_PADDING,CARD_WIDTH});
   const [navMessage, setNavMessage] = useState("");
 
   const getCurrentRouteNames = () => {
@@ -288,11 +296,7 @@ export default function FunGamesScreen({ navigation }) {
   );
 }
 
-const PAGE_PADDING = isVeryTiny ? rs(10) : rs(12);
-const CARD_GAP = isVeryTiny ? rs(8) : rs(10);
-const CARD_WIDTH = (width - PAGE_PADDING * 2 - CARD_GAP) / 2;
-
-const styles = StyleSheet.create({
+const createStyles = ({isVeryTiny,isTiny,isSmall,isShort,fs,rs,PAGE_PADDING,CARD_WIDTH}) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: COLORS.bg,

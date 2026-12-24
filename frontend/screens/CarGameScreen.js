@@ -2,6 +2,7 @@
 
 // screens/CarGameScreen.js
 
+import { useGameWindow } from "../components/GameViewport";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -162,7 +163,7 @@ const createStartEntities = () => [
 ];
 
 export default function CarGameScreen({ navigation }) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useGameWindow();
 
   const isTiny = width < 350;
   const isSmall = width < 390;

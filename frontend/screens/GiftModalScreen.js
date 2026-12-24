@@ -2,6 +2,7 @@
 
 // screens/GiftModalScreen.js
 
+import { getGameWindow } from "../components/GameViewport";
 import React, { useMemo, useState } from "react";
 import {
   View,
@@ -20,7 +21,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { useGame } from "../context/GameContext";
 
-const { width, height } = Dimensions.get("window");
+const { width, height } = getGameWindow();
 
 const GIFT_RED = require("../assets/images/gift-red.png");
 const COINS_IMAGE = require("../assets/images/coins.png");

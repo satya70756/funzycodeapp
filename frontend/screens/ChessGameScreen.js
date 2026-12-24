@@ -1,6 +1,7 @@
 
 // screens/ChessGameScreen.js
 
+import { useGameWindow } from "../components/GameViewport";
 import React, { useMemo, useState } from "react";
 import {
   View,
@@ -225,7 +226,7 @@ const getAllMovesForTurn = (board, turn) => {
 };
 
 export default function ChessGameScreen({ navigation }) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useGameWindow();
 
   const [started, setStarted] = useState(false);
   const [board, setBoard] = useState(() => cloneBoard(INITIAL_BOARD));
